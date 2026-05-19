@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foodly - Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:wght@600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Foodly home">
+        <span class="brand-mark" aria-hidden="true">🍴</span>
+        <span class="brand-name">Foodly</span>
+      </a>
+      <nav class="primary-nav account-nav" aria-label="Account">
+        <ul class="nav-list">
+          <li><a href="index.html#browse">Browse</a></li>
+          <li><a href="create-account.html">Create Account</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">
+          <span class="theme-icon">☀️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-page">
+    <section class="auth-shell" aria-labelledby="loginTitle">
+      <div class="auth-side">
+        <h1 id="loginTitle">Welcome back to Foodly.</h1>
+        <p>Sign in to keep your cart, checkout faster, and continue ordering from your favorite nearby restaurants.</p>
+      </div>
+
+      <div class="auth-panel">
+        <header>
+          <h2>Login</h2>
+          <p>Use the account you created on this device.</p>
+        </header>
+
+        <form class="auth-form" id="loginForm" novalidate>
+          <div class="field">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" name="email" type="email" autocomplete="email" required />
+            <small class="error" data-for="email"></small>
+          </div>
+
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <div class="password-row">
+              <input id="loginPassword" name="password" type="password" autocomplete="current-password" required />
+              <button class="password-toggle" type="button" data-toggle-password="loginPassword">Show</button>
+            </div>
+            <small class="error" data-for="password"></small>
+          </div>
+
+          <p class="auth-alert" id="authAlert" role="status" aria-live="polite"></p>
+          <button type="submit" class="btn btn-primary">Login</button>
+        </form>
+
+        <p class="auth-switch">New to Foodly? <a href="create-account.html">Create an account</a></p>
+        <p class="auth-note">This demo stores account data in browser localStorage.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

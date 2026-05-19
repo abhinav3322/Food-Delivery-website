@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foodly — Payment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:wght@600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── Payment page specific styles ── */
+    .pay-page {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 40px 20px;
+      background: var(--bg);
+    }
+
+    .pay-shell {
+      width: 100%;
+      max-width: 900px;
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* ── Order Summary Panel ── */
+    .order-summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      position: sticky;
+      top: 24px;
+    }
+
+    .order-summary h2 {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .order-summary h2 span {
+      font-size: 1.4rem;
+    }
+
+    .summary-items {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .summary-item {
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .summary-item img {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+
+    .summary-item-name {
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .summary-item-qty {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .summary-item-price {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.92rem;
+    }
+
+    .summary-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .summary-total strong {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      color: var(--primary);
+    }
+
+    /* ── Payment Form Panel ── */
+    .pay-form-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+    }
+
+    .pay-form-panel > h2 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .pay-form-panel > p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+    }
+
+    /* Address fields */
+    .pay-section-label {
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pay-section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .pay-fields {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .pay-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .pay-field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .pay-field label {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .pay-field input,
+    .pay-field select {
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.92rem;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .pay-field input:focus,
+    .pay-field select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255,90,31,0.12);
+    }
+
+    .pay-field input.error-field {
+      border-color: var(--danger);
+    }
+
+    .pay-field .field-error {
+      font-size: 0.78rem;
+      color: var(--danger);
+      min-height: 1em;
+    }
+
+    /* Payment method tabs */
+    .pay-method-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .pay-tab {
+      flex: 1;
+      min-width: 100px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pay-tab::before {
+      content: '';
+      position: absolute;
+      top: 2px; left: 6px;
+      width: 50%; height: 35%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.15) 0%, transparent 100%);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .pay-tab:hover {
+      background: rgba(255,90,31,0.08);
+      border-color: rgba(255,90,31,0.3);
+      color: var(--text);
+      transform: translateY(-2px);
+    }
+
+    .pay-tab.active {
+      background: rgba(255,90,31,0.15);
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: 0 4px 16px rgba(255,90,31,0.18), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+
+    /* Card number input formatting */
+    .card-preview {
+      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    html[data-theme="light"] .card-preview {
+      background: linear-gradient(135deg, #2c2c54 0%, #474787 100%);
+    }
+
+    .card-preview::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 150px; height: 150px;
+      border-radius: 50%;
+      background: rgba(255,90,31,0.12);
+      filter: blur(20px);
+    }
+
+    .card-chip {
+      width: 36px;
+      height: 26px;
+      background: linear-gradient(135deg, #d4af37, #f0c040);
+      border-radius: 5px;
+    }
+
+    .card-number-display {
+      font-family: 'Courier New', monospace;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.9);
+    }
+
+    .card-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .card-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 2px;
+    }
+
+    .card-value {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.85);
+      text-transform: uppercase;
+    }
+
+    .card-network {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: rgba(255,255,255,0.7);
+    }
+
+    /* UPI / COD panels */
+    .pay-alt-panel {
+      display: none;
+      padding: 20px;
+      background: var(--bg);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-sm);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .pay-alt-panel.show {
+      display: block;
+    }
+
+    .pay-alt-panel .big-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    /* Secure badge */
+    .secure-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 12px;
+    }
+
+    /* Place order button — bubble primary */
+    .place-order-btn {
+      width: 100%;
+      padding: 16px 24px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1rem;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.28s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: 0 4px 20px rgba(255,90,31,0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+
+    .place-order-btn::before {
+      content: '';
+      position: absolute;
+      top: 3px; left: 12px;
+      width: 50%; height: 40%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.25) 0%, transparent 100%);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .place-order-btn:hover {
+      background: #e04a13;
+      transform: translateY(-3px) scale(1.01);
+      box-shadow: 0 8px 30px rgba(255,90,31,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+
+    .place-order-btn:active {
+      transform: scale(0.97);
+    }
+
+    .place-order-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Back link */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 28px;
+      transition: color 0.2s;
+    }
+
+    .back-link:hover {
+      color: var(--primary);
+    }
+
+    /* Delivery time badge */
+    .delivery-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: rgba(31,157,85,0.12);
+      border: 1px solid rgba(31,157,85,0.3);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #1f9d55;
+      margin-bottom: 20px;
+    }
+
+    /* Empty cart message */
+    .empty-pay {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+
+    .empty-pay .big-icon {
+      font-size: 4rem;
+      margin-bottom: 16px;
+    }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      .pay-page {
+        align-items: start;
+        padding: 24px 14px;
+      }
+
+      .pay-shell {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .order-summary {
+        position: static;
+        padding: 22px;
+      }
+
+      .pay-form-panel {
+        padding: 24px;
+      }
+
+      .pay-row {
+        grid-template-columns: 1fr;
+      }
+
+      .pay-method-tabs {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .summary-item {
+        grid-template-columns: 44px 1fr;
+      }
+
+      .summary-item-price {
+        grid-column: 2;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .pay-page {
+        padding: 18px 10px;
+      }
+
+      .pay-form-panel,
+      .order-summary {
+        border-radius: 14px;
+        padding: 18px;
+      }
+
+      .pay-form-panel > h2 {
+        font-size: 1.25rem;
+      }
+
+      .card-preview {
+        padding: 18px 16px;
+        border-radius: 12px;
+      }
+
+      .card-number-display {
+        font-size: 0.95rem;
+        letter-spacing: 0.06em;
+        overflow-wrap: anywhere;
+      }
+
+      .card-footer-row {
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .place-order-btn {
+        padding: 14px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Foodly home">
+        <span class="brand-mark" aria-hidden="true">🍴</span>
+        <span class="brand-name">Foodly</span>
+      </a>
+      <div style="display:flex;align-items:center;gap:8px;color:var(--muted);font-size:0.9rem;font-weight:600;">
+        <span>🔒</span> Secure Checkout
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
+          <span class="theme-icon">☀️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="pay-page">
+      <div style="width:100%;max-width:900px;">
+        <a href="index.html" class="back-link">← Back to Menu</a>
+
+        <div class="pay-shell" id="payShell">
+
+          <!-- ORDER SUMMARY -->
+          <aside class="order-summary" id="orderSummary">
+            <h2><span>🛒</span> Your Order</h2>
+            <div class="summary-items" id="summaryItems">
+              <!-- filled by JS -->
+            </div>
+            <hr class="summary-divider" />
+            <div class="summary-row"><span>Subtotal</span><span id="subtotalVal">₹0</span></div>
+            <div class="summary-row"><span>Delivery fee</span><span>₹40</span></div>
+            <div class="summary-row"><span>Taxes (5%)</span><span id="taxVal">₹0</span></div>
+            <hr class="summary-divider" />
+            <div class="summary-total">
+              <span>Total</span>
+              <strong id="grandTotal">₹0</strong>
+            </div>
+            <div class="delivery-badge" style="margin-top:16px;">
+              ⏱️ Estimated delivery: 25–35 min
+            </div>
+          </aside>
+
+          <!-- PAYMENT FORM -->
+          <section class="pay-form-panel">
+            <h2>Payment Details</h2>
+            <p>Fill in your delivery address and choose a payment method.</p>
+
+            <form id="payForm" novalidate>
+              <!-- ADDRESS -->
+              <div class="pay-section-label">📍 Delivery Address</div>
+              <div class="pay-fields">
+                <div class="pay-row">
+                  <div class="pay-field">
+                    <label for="p-fname">First Name</label>
+                    <input id="p-fname" name="fname" type="text" placeholder="Aryan" required />
+                    <small class="field-error" data-for="fname"></small>
+                  </div>
+                  <div class="pay-field">
+                    <label for="p-lname">Last Name</label>
+                    <input id="p-lname" name="lname" type="text" placeholder="Sharma" required />
+                    <small class="field-error" data-for="lname"></small>
+                  </div>
+                </div>
+                <div class="pay-field">
+                  <label for="p-phone">Phone Number</label>
+                  <input id="p-phone" name="phone" type="tel" placeholder="+91 98765 43210" required />
+                  <small class="field-error" data-for="phone"></small>
+                </div>
+                <div class="pay-field">
+                  <label for="p-address">Street Address</label>
+                  <input id="p-address" name="address" type="text" placeholder="221 Flavor Street, Apt 4B" required />
+                  <small class="field-error" data-for="address"></small>
+                </div>
+                <div class="pay-row">
+                  <div class="pay-field">
+                    <label for="p-city">City</label>
+                    <input id="p-city" name="city" type="text" placeholder="Mumbai" required />
+                    <small class="field-error" data-for="city"></small>
+                  </div>
+                  <div class="pay-field">
+                    <label for="p-pin">PIN Code</label>
+                    <input id="p-pin" name="pin" type="text" placeholder="400001" required pattern="\d{6}" maxlength="6" />
+                    <small class="field-error" data-for="pin"></small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PAYMENT METHOD -->
+              <div class="pay-section-label">💳 Payment Method</div>
+              <div class="pay-method-tabs">
+                <button type="button" class="pay-tab active" data-method="card">💳 Card</button>
+                <button type="button" class="pay-tab" data-method="upi">📲 UPI</button>
+                <button type="button" class="pay-tab" data-method="cod">🤝 Cash on Delivery</button>
+              </div>
+
+              <!-- CARD PANEL -->
+              <div id="cardPanel">
+                <div class="card-preview">
+                  <div class="card-chip"></div>
+                  <div class="card-number-display" id="cardNumDisplay">•••• •••• •••• ••••</div>
+                  <div class="card-footer-row">
+                    <div>
+                      <div class="card-label">Card Holder</div>
+                      <div class="card-value" id="cardNameDisplay">YOUR NAME</div>
+                    </div>
+                    <div>
+                      <div class="card-label">Expires</div>
+                      <div class="card-value" id="cardExpDisplay">MM/YY</div>
+                    </div>
+                    <div class="card-network" id="cardNetwork">VISA</div>
+                  </div>
+                </div>
+
+                <div class="pay-fields">
+                  <div class="pay-field">
+                    <label for="p-cardnum">Card Number</label>
+                    <input id="p-cardnum" name="cardnum" type="text" placeholder="1234 5678 9012 3456" maxlength="19" autocomplete="cc-number" />
+                    <small class="field-error" data-for="cardnum"></small>
+                  </div>
+                  <div class="pay-row">
+                    <div class="pay-field">
+                      <label for="p-expiry">Expiry Date</label>
+                      <input id="p-expiry" name="expiry" type="text" placeholder="MM/YY" maxlength="5" autocomplete="cc-exp" />
+                      <small class="field-error" data-for="expiry"></small>
+                    </div>
+                    <div class="pay-field">
+                      <label for="p-cvv">CVV</label>
+                      <input id="p-cvv" name="cvv" type="password" placeholder="•••" maxlength="4" autocomplete="cc-csc" />
+                      <small class="field-error" data-for="cvv"></small>
+                    </div>
+                  </div>
+                  <div class="pay-field">
+                    <label for="p-cardname">Name on Card</label>
+                    <input id="p-cardname" name="cardname" type="text" placeholder="ARYAN SHARMA" autocomplete="cc-name" />
+                    <small class="field-error" data-for="cardname"></small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- UPI PANEL -->
+              <div class="pay-alt-panel" id="upiPanel">
+                <div class="big-icon">📲</div>
+                <p>Enter your UPI ID to pay instantly</p>
+                <div class="pay-field" style="text-align:left;margin-top:12px;">
+                  <label for="p-upi">UPI ID</label>
+                  <input id="p-upi" name="upi" type="text" placeholder="yourname@upi" />
+                  <small class="field-error" data-for="upi"></small>
+                </div>
+              </div>
+
+              <!-- COD PANEL -->
+              <div class="pay-alt-panel" id="codPanel">
+                <div class="big-icon">🤝</div>
+                <p>Pay with cash when your order arrives at your door. Our courier will carry change.</p>
+              </div>
+
+              <button type="submit" class="place-order-btn" id="placeOrderBtn">
+                Place Order →
+              </button>
+              <div class="secure-badge">🔒 256-bit SSL encrypted · Your data is safe</div>
+            </form>
+          </section>
+
+        </div><!-- /.pay-shell -->
+      </div>
+    </div>
+  </main>
+
+  <script>
+    /* ── Theme toggle (same as main site) ── */
+    (function() {
+      const saved = localStorage.getItem("foodly-theme");
+      const root  = document.documentElement;
+      root.dataset.theme = saved || "dark";
+      const btn = document.getElementById("themeToggle");
+      if (btn) {
+        const icon = btn.querySelector(".theme-icon");
+        if (icon) icon.textContent = root.dataset.theme === "dark" ? "☀️" : "🌙";
+        btn.addEventListener("click", () => {
+          const next = root.dataset.theme === "dark" ? "light" : "dark";
+          root.dataset.theme = next;
+          localStorage.setItem("foodly-theme", next);
+          if (icon) icon.textContent = next === "dark" ? "☀️" : "🌙";
+        });
+      }
+    })();
+
+    /* ── Load cart from localStorage ── */
+    function formatPrice(amt) {
+      return "₹" + Math.round(amt);
+    }
+
+    function loadCart() {
+      try {
+        const s = localStorage.getItem("foodly-cart-v2");
+        return s ? JSON.parse(s) : [];
+      } catch(e) { return []; }
+    }
+
+    const cart = loadCart();
+
+    function renderSummary() {
+      const itemsEl   = document.getElementById("summaryItems");
+      const subEl     = document.getElementById("subtotalVal");
+      const taxEl     = document.getElementById("taxVal");
+      const totalEl   = document.getElementById("grandTotal");
+
+      if (!itemsEl) return;
+
+      if (cart.length === 0) {
+        itemsEl.innerHTML = `<p style="color:var(--muted);font-size:0.9rem;">No items in cart.</p>`;
+        if (subEl)   subEl.textContent   = "₹0";
+        if (taxEl)   taxEl.textContent   = "₹0";
+        if (totalEl) totalEl.textContent = "₹0";
+        return;
+      }
+
+      itemsEl.innerHTML = cart.map(item => `
+        <div class="summary-item">
+          <img src="${item.image}" alt="${item.name}" onerror="this.src='https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=100&q=60'" />
+          <div>
+            <div class="summary-item-name">${item.name}</div>
+            <div class="summary-item-qty">× ${item.qty}</div>
+          </div>
+          <div class="summary-item-price">${formatPrice(item.qty * (item.basePrice || 0))}</div>
+        </div>
+      `).join("");
+
+      const subtotal = cart.reduce((t, i) => t + i.qty * (i.basePrice || 0), 0);
+      const subtotalInr = Math.round(subtotal);
+      const delivery = 40;
+      const tax = Math.round(subtotalInr * 0.05);
+      const grand = subtotalInr + delivery + tax;
+
+      if (subEl)   subEl.textContent   = "₹" + subtotalInr;
+      if (taxEl)   taxEl.textContent   = "₹" + tax;
+      if (totalEl) totalEl.textContent = "₹" + grand;
+    }
+
+    renderSummary();
+
+    /* ── Payment method tabs ── */
+    let activeMethod = "card";
+    const tabs = document.querySelectorAll(".pay-tab");
+    const cardPanel = document.getElementById("cardPanel");
+    const upiPanel  = document.getElementById("upiPanel");
+    const codPanel  = document.getElementById("codPanel");
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        tabs.forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        activeMethod = tab.dataset.method;
+
+        cardPanel.style.display = activeMethod === "card"  ? "" : "none";
+        upiPanel.classList.toggle("show", activeMethod === "upi");
+        codPanel.classList.toggle("show", activeMethod === "cod");
+      });
+    });
+
+    /* ── Live card preview ── */
+    const cardNumInput  = document.getElementById("p-cardnum");
+    const cardNameInput = document.getElementById("p-cardname");
+    const cardExpInput  = document.getElementById("p-expiry");
+
+    if (cardNumInput) {
+      cardNumInput.addEventListener("input", function() {
+        let v = this.value.replace(/\D/g, "").substring(0, 16);
+        this.value = v.replace(/(.{4})/g, "$1 ").trim();
+        const display = v.padEnd(16, "•").replace(/(.{4})/g, "$1 ").trim();
+        document.getElementById("cardNumDisplay").textContent = display;
+        // Detect network
+        const net = document.getElementById("cardNetwork");
+        if (net) {
+          if (v[0] === "4") net.textContent = "VISA";
+          else if (v[0] === "5") net.textContent = "MC";
+          else if (v[0] === "3") net.textContent = "AMEX";
+          else net.textContent = "CARD";
+        }
+      });
+    }
+
+    if (cardNameInput) {
+      cardNameInput.addEventListener("input", function() {
+        const el = document.getElementById("cardNameDisplay");
+        if (el) el.textContent = (this.value.toUpperCase() || "YOUR NAME").substring(0, 20);
+      });
+    }
+
+    if (cardExpInput) {
+      cardExpInput.addEventListener("input", function() {
+        let v = this.value.replace(/\D/g, "").substring(0, 4);
+        if (v.length >= 2) v = v.substring(0,2) + "/" + v.substring(2);
+        this.value = v;
+        const el = document.getElementById("cardExpDisplay");
+        if (el) el.textContent = v || "MM/YY";
+      });
+    }
+
+    /* ── Form validation & submit ── */
+    const form = document.getElementById("payForm");
+    if (form) {
+      form.addEventListener("submit", function(e) {
+        e.preventDefault();
+        const errors = {};
+
+        function get(id) { return (document.getElementById(id) || {}).value?.trim() || ""; }
+        function setErr(name, msg) { errors[name] = msg; }
+
+        if (get("p-fname").length < 2) setErr("fname", "Enter your first name.");
+        if (get("p-lname").length < 2) setErr("lname", "Enter your last name.");
+        // Remove spaces, dashes and brackets before checking
+        const phone = get("p-phone").replace(/[\s\-\(\)]/g, "");
+        // Allow optional + at the start, then 10 to 15 digits
+        if (!/^\+?\d{10,15}$/.test(phone)) setErr("phone", "Enter a valid phone number (e.g. +91 98765 43210).");
+        if (get("p-address").length < 3) setErr("address", "Enter your delivery address.");
+        if (get("p-city").length < 2) setErr("city", "Enter your city.");
+        if (!/^\d{6}$/.test(get("p-pin"))) setErr("pin", "Enter a valid 6-digit PIN.");
+
+        if (activeMethod === "card") {
+          const cn = get("p-cardnum").replace(/\s/g,"");
+          if (cn.length < 15) setErr("cardnum", "Enter a valid card number.");
+          if (!/^\d{2}\/\d{2}$/.test(get("p-expiry"))) setErr("expiry", "Format: MM/YY");
+          if (get("p-cvv").length < 3) setErr("cvv", "Enter a valid CVV.");
+        }
+
+        if (activeMethod === "upi") {
+          if (!get("p-upi").includes("@")) setErr("upi", "Enter a valid UPI ID (e.g. name@upi).");
+        }
+
+        // Clear previous errors
+        form.querySelectorAll(".field-error").forEach(el => el.textContent = "");
+        form.querySelectorAll("input").forEach(el => el.classList.remove("error-field"));
+
+        if (Object.keys(errors).length > 0) {
+          for (const [field, msg] of Object.entries(errors)) {
+            const errEl = form.querySelector(`.field-error[data-for="${field}"]`);
+            if (errEl) errEl.textContent = msg;
+            const inp = form.querySelector(`[name="${field}"]`);
+            if (inp) inp.classList.add("error-field");
+          }
+          return;
+        }
+
+        // Success → clear cart & go to order complete
+        localStorage.removeItem("foodly-cart-v2");
+        window.location.href = "order-complete.html";
+      });
+    }
+  </script>
+</body>
+</html>
